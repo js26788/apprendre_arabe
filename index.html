@@ -4,9 +4,20 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Arabe">
 <meta name="theme-color" content="#7a4d22">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" href="apple-touch-icon.png">
 <title>J'apprends l'arabe</title>
 <script src="config.js"></script>
+<script>
+/* affichage : auto (réglage de l'appareil), clair ou sombre ; appliqué avant le premier dessin */
+window.Affichage={mode:'auto',mq:matchMedia('(prefers-color-scheme: dark)'),
+  apply(){const d=this.mode==='sombre'||(this.mode==='auto'&&this.mq.matches);document.documentElement.toggleAttribute('data-nuit',d);document.querySelector('meta[name=theme-color]').content=d?'#2e2218':'#7a4d22'},
+  set(m){this.mode=m;try{localStorage.setItem('arabe-v1-affichage',m)}catch(e){}this.apply()}};
+try{Affichage.mode=localStorage.getItem('arabe-v1-affichage')||'auto'}catch(e){}
+Affichage.apply();Affichage.mq.addEventListener&&Affichage.mq.addEventListener('change',()=>Affichage.apply());
+</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Schoolbell&family=Fredoka:wght@400;500&family=Noto+Naskh+Arabic:wght@500;700&display=swap" rel="stylesheet">
 <style>
@@ -68,6 +79,11 @@ canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
 .forms{display:flex;gap:14px;justify-content:center;font-family:Fredoka,system-ui,sans-serif;font-size:13px;color:#f0dcc0}
 .forms div{text-align:center}.forms .ar{display:block;font-size:34px;line-height:1.5;color:var(--chalk)}
 .msg{position:fixed;left:50%;top:18px;transform:translateX(-50%);background:#f4f1e8;color:#2a2a22;border-radius:14px;padding:10px 18px;font:400 16px Fredoka,system-ui,sans-serif;max-width:90vw;box-shadow:0 6px 18px rgba(0,0,0,.4);z-index:9}
+.vp{position:fixed;inset:0;z-index:8;background:rgba(0,0,0,.55);display:grid;place-items:center;padding:16px}
+.vbox{width:min(620px,100%);max-height:100%;overflow:auto;background:#234038;border:6px solid #6f4721;border-radius:16px;padding:20px 24px;font:400 16px/1.4 Fredoka,system-ui,sans-serif}
+.vbox h2{margin:0 0 6px;font:400 32px Schoolbell,cursive}.vbox p{margin:0 0 10px}
+.vr{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:2px dashed rgba(244,241,232,.3)}.vr>span{flex:1;overflow-wrap:anywhere}.vr small{opacity:.8}.vr em{display:block;font-style:normal;color:var(--yellow)}
+.vbox .btn{min-height:44px;padding:0 16px;font:400 19px Schoolbell,cursive}#vx{margin-top:14px}
 /* mots */
 .themes{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px}
 .chip{padding:4px 16px;border:3px solid rgba(244,241,232,.6);border-radius:20px 12px 18px 14px;font-size:clamp(18px,2.2vw,24px)}
@@ -86,8 +102,30 @@ canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
 .choice .ar{font-size:clamp(54px,8vw,76px);line-height:1.5}
 .choice.ok{border-color:var(--yellow);background:rgba(255,211,77,.2)}.choice.ko{border-color:var(--red);opacity:.5}
 .big{font-size:30px;margin:14px 0}
-@media (max-width:640px){.back span{display:none}.ltitle small{display:none}.ltitle,.nav{white-space:nowrap}.ledge .note{display:none}.work{flex-direction:column}.side{width:auto;flex-direction:row;flex:none;overflow-x:auto}.card{min-width:210px}.forms{display:none}.hello .ar{display:none}}
+@media (max-width:640px){.back span{display:none}.ltitle small{display:none}.ltitle,.nav{white-space:nowrap}.ledge .note,.ledge .chalk{display:none}.work{flex-direction:column}.side{width:auto;flex-direction:row;flex:none;overflow-x:auto}.card{min-width:210px}.forms{display:none}.hello .ar{display:none}}
 @media (prefers-reduced-motion:reduce){.card.rec .ico{animation:none}}
+/* mode sombre : ardoise noire */
+html{background:#7a4d22;color-scheme:light}
+html[data-nuit]{background:#2e2218;color-scheme:dark;--chalk:#ddd9cf;--yellow:#e8c04a;--red:#e56363;--pink:#e88798;--blue:#78bfe6}
+[data-nuit] body{background:repeating-linear-gradient(92deg,#33261b 0 14px,#2b2017 14px 30px,#302319 30px 41px)}
+[data-nuit] .board{background:radial-gradient(ellipse at 30% 20%,#22262a 0%,#181b1e 60%,#101214 100%);box-shadow:inset 0 0 0 5px #1f1710,inset 0 6px 24px rgba(0,0,0,.6)}
+[data-nuit] .ledge{background:linear-gradient(#2e2218,#241a12);box-shadow:0 -6px 0 #463524}
+[data-nuit] .btn.w{background:#3d474d;color:#ece8dd}[data-nuit] .btn.y{background:var(--yellow)}
+[data-nuit] .note,[data-nuit] .forms{color:#c9b79f}
+[data-nuit] .vbox{background:#1b1f22;border-color:#3a2a1c}
+[data-nuit] .msg{background:#33393d;color:#f0ece2}
+/* nos voix */
+.st{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(16px,2.6vw,32px);align-items:start}
+.now{border:3px solid var(--yellow);border-radius:18px 12px 20px 14px;padding:16px 18px 20px;text-align:center}
+.now .ar{display:block;font-size:clamp(56px,9vw,96px);line-height:1.6;color:var(--yellow)}
+.now .tr{font-size:26px}.now .fr,.now .how{font:400 16px/1.4 Fredoka,system-ui,sans-serif}.now .how{margin:12px 0;min-height:22px}
+.acts{display:flex;flex-wrap:wrap;gap:12px;justify-content:center}.acts .btn{padding:0 20px;font-size:21px}
+.btn.live{animation:pulse 1s infinite}
+.lst{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:10px}
+.it{position:relative;border:3px dashed rgba(244,241,232,.55);border-radius:12px 18px 10px 16px;padding:2px 8px;min-height:56px}
+.it .ar{font-size:22px;line-height:2}.it.has{border-style:solid;border-color:var(--yellow);color:var(--yellow)}.it.sel{box-shadow:0 0 0 4px var(--red)}
+@media (max-width:760px){.st{grid-template-columns:minmax(0,1fr)}}
+@media (prefers-reduced-motion:reduce){.btn.live{animation:none}}
 </style>
 </head>
 <body>
@@ -141,23 +179,120 @@ const h=(s)=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;',
 const cur=()=>{for(let i=0;i<L.length;i++)if(!S.done[i])return i;return 0};
 const heart='<svg viewBox="0 0 24 24"><path d="M12 21s-7.5-4.6-9.6-9.2C.9 8.4 3 4.5 6.7 4.5c2.2 0 3.6 1.2 5.3 3.2 1.7-2 3.1-3.2 5.3-3.2 3.7 0 5.800 3.900 4.300 7.300C19.500 16.400 12 21 12 21z" fill="#ffd34d" stroke="#234038" stroke-width="2"/></svg>';
 function msg(t){const d=document.createElement('div');d.className='msg';d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),4200)}
-/* voix */
-let voices=[];const loadV=()=>{voices=speechSynthesis.getVoices()};
-if('speechSynthesis' in window){loadV();speechSynthesis.onvoiceschanged=loadV}
-let warned=false;
-function say(t){
-  if(!('speechSynthesis' in window)){msg('Ton appareil ne sait pas parler.');return}
-  const v=voices.find(v=>/^ar([-_]|$)/i.test(v.lang));
-  if(!v&&!warned){warned=true;msg('Pas de voix arabe sur cet appareil. Sur iPad : Réglages › Accessibilité › Contenu énoncé › Voix › Arabe.')}
-  speechSynthesis.cancel();
-  const u=new SpeechSynthesisUtterance(t);u.lang=v?v.lang:'ar-SA';if(v)u.voice=v;u.rate=.75;speechSynthesis.speak(u);
+/* voix : Safari ne montre pas aux sites les voix téléchargées. S'il ne liste aucune voix arabe,
+   on lui demande seulement la langue (ar-001, puis ar-SA) et on vérifie que la lecture a eu lieu. */
+const TTS='speechSynthesis' in window?window.speechSynthesis:null,VK=KEY+'-voix';
+const arVoices=()=>{if(!TTS)return[];const seen=new Set();return TTS.getVoices().filter(v=>/^ar([-_]|$)/i.test(v.lang)&&!seen.has(v.voiceURI)&&seen.add(v.voiceURI))};
+let voicePref='';try{voicePref=localStorage.getItem(VK)||''}catch(e){}
+if(TTS){TTS.getVoices();if(TTS.addEventListener)TTS.addEventListener('voiceschanged',()=>{if($('#vp'))voicePanel()});else TTS.onvoiceschanged=()=>{}}
+const ways=()=>{const w=[...arVoices().map(v=>({id:v.voiceURI,name:v.name,lang:v.lang,voice:v})),{id:'l:ar-001',name:'Voix du système 1',lang:'ar-001'},{id:'l:ar-SA',name:'Voix du système 2',lang:'ar-SA'}];
+  const k=w.findIndex(x=>x.id===voicePref);if(k>0)w.unshift(w.splice(k,1)[0]);return w};
+let run=0,keep=null,warned=false;
+function tryWay(t,w){return new Promise(res=>{
+  const u=keep=new SpeechSynthesisUtterance(t);u.lang=w.lang;if(w.voice)u.voice=w.voice;u.rate=.75;
+  let t0=0,over=false;const end=r=>{if(!over){over=true;clearTimeout(tm);res(r)}};
+  u.onstart=()=>{t0=Date.now();clearTimeout(tm);tm=setTimeout(()=>end(true),8000)};
+  u.onend=()=>end(t0>0&&Date.now()-t0>120);u.onerror=e=>end(/interrupted|canceled/.test(e.error||'')?null:false);
+  let tm=setTimeout(()=>end(false),2500);TTS.speak(u);if(TTS.paused)TTS.resume();
+})}
+async function speak(t,only){
+  if(!TTS){msg('Ce navigateur ne sait pas parler.');return false}
+  const me=++run,list=only?[only]:ways();
+  if(TTS.speaking||TTS.pending){TTS.cancel();await new Promise(r=>setTimeout(r,90));if(me!==run)return null}
+  for(const w of list){const r=await tryWay(t,w);if(me!==run||r===null)return null;if(r)return true;TTS.cancel()}
+  if(!only&&!warned){warned=true;msg('Pas de voix arabe dans ce navigateur. Touche « Réglages », en bas de l’accueil, pour tester.')}
+  return false;
+}
+function voicePanel(){
+  let d=$('#vp');if(!d){d=document.createElement('div');d.id='vp';d.className='vp';document.body.appendChild(d)}
+  const n=TTS?TTS.getVoices().length:0,ar=arVoices(),list=TTS?ways():[];
+  d.innerHTML=`<div class="vbox" role="dialog" aria-label="Réglages"><h2>Affichage</h2><div class="themes">${[['auto','Automatique'],['clair','Tableau vert'],['sombre','Ardoise noire']].map(m=>`<button class="chip ${Affichage.mode===m[0]?'on':''}" data-m="${m[0]}">${m[1]}</button>`).join('')}</div>
+  <h2>Nos voix</h2><p>${nbClips()} enregistrement${nbClips()>1?'s':''} sur ${WORDS.length}. L’appli joue votre voix quand elle existe, sinon celle de l’appareil.</p><button class="btn y" id="vs">Enregistrer nos voix</button>
+  <h2 style="margin-top:18px">Voix de l’appareil</h2><p>${ar.length?`Ce navigateur propose ${ar.length} voix arabe${ar.length>1?'s':''}.`:'Ce navigateur ne propose aucune voix arabe.'} (${n} voix en tout)</p><p>Touche « Tester » : tu dois entendre « marhaban ». Garde ensuite celle qui parle bien.</p>
+  <div class="vl">${list.map((w,i)=>`<div class="vr"><span>${h(w.name)} <small>${h(w.lang)}</small><em></em></span><button class="btn w" data-v="${i}">Tester</button><button class="btn y" data-g="${i}">${w.id===voicePref?'✓ Gardée':'Garder'}</button></div>`).join('')}</div><button class="btn" id="vx">Fermer</button></div>`;
+  d.querySelectorAll('[data-v]').forEach(b=>b.onclick=async()=>{const em=b.parentNode.querySelector('em');em.textContent='…';const r=await speak('مَرْحَبًا',list[+b.dataset.v]);em.textContent=r?'lecture faite':r===false?'aucun son':''});
+  d.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{voicePref=list[+b.dataset.g].id;try{localStorage.setItem(VK,voicePref)}catch(e){}voicePanel()});
+  d.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{Affichage.set(b.dataset.m);voicePanel()});
+  $('#vs').onclick=()=>{d.remove();go({name:'studio'})};
+  $('#vx').onclick=()=>d.remove();
+}
+/* nos voix : enregistrements de la famille, gardés sur l'appareil (IndexedDB) et partagés par la synchro */
+const GROUPS=[['Lettres',L.map(l=>[l[1],l[2],'la lettre '+l[0]])],['Mots des lettres',L.map(l=>[l[4],l[5],l[6]])],...Object.entries(THEMES)];
+const wid=t=>{let x=5381;for(const c of t)x=(x*33+c.codePointAt(0))>>>0;return'w'+x.toString(36)};
+const WORDS=[...new Set(GROUPS.flatMap(g=>g[1].map(w=>w[0])))];
+const clips={};               // id -> {id,t,data,up,url} ; data = WAV en base64, '' = effacé
+const nbClips=()=>WORDS.filter(w=>(clips[wid(w)]||{}).data).length;
+const player=new Audio();player.preload='auto';
+const stopPlay=()=>{player.pause()};
+function playUrl(u){if(TTS)TTS.cancel();player.pause();player.src=u;return player.play().then(()=>true,()=>null)}
+const wavUrl=b64=>{const b=atob(b64),a=new Uint8Array(b.length);for(let i=0;i<b.length;i++)a[i]=b.charCodeAt(i);return URL.createObjectURL(new Blob([a],{type:'audio/wav'}))};
+function say(t){run++;const c=clips[wid(t)];if(c&&c.data){c.url=c.url||wavUrl(c.data);return playUrl(c.url)}stopPlay();return speak(t)}
+const idb=new Promise(res=>{try{const r=indexedDB.open('arabe-voix',1);r.onupgradeneeded=()=>r.result.createObjectStore('c',{keyPath:'id'});r.onsuccess=()=>res(r.result);r.onerror=()=>res(null)}catch(e){res(null)}});
+async function putClip(c){const old=clips[c.id];if(old&&old.url)URL.revokeObjectURL(old.url);clips[c.id]=c;
+  const db=await idb;if(!db)return false;return new Promise(r=>{const x=db.transaction('c','readwrite');x.objectStore('c').put({id:c.id,t:c.t,data:c.data,up:c.up});x.oncomplete=()=>r(true);x.onerror=x.onabort=()=>r(false)})}
+const clipsReady=idb.then(db=>db&&new Promise(r=>{const q=db.transaction('c').objectStore('c').getAll();q.onsuccess=()=>{q.result.forEach(c=>{if(!clips[c.id])clips[c.id]=c});r()};q.onerror=()=>r()}));
+let micS=null;
+async function micOn(){if(!micS||!micS.active)micS=await navigator.mediaDevices.getUserMedia({audio:true});return micS}
+function micOff(){if(micS){micS.getTracks().forEach(t=>t.stop());micS=null}}
+/* silence coupé au début et à la fin, volume égalisé, WAV mono : lisible par tous les navigateurs */
+let actx=null;
+async function toWav(blob){
+  actx=actx||new(window.AudioContext||window.webkitAudioContext)();
+  const ab=await blob.arrayBuffer(),buf=await new Promise((ok,ko)=>{const p=actx.decodeAudioData(ab,ok,ko);if(p&&p.catch)p.catch(ko)});
+  let x=buf.getChannelData(0),sr=buf.sampleRate;
+  if(sr>30000){const y=new Float32Array(x.length>>1);for(let i=0;i<y.length;i++)y[i]=(x[2*i]+x[2*i+1])/2;x=y;sr=sr/2}
+  const n=Math.round(sr*.02),e=[];for(let i=0;i+n<=x.length;i+=n){let s=0;for(let k=0;k<n;k++)s+=x[i+k]*x[i+k];e.push(Math.sqrt(s/n))}
+  const top=Math.max(0,...e);if(top<.004)return null;
+  const th=Math.max(top*.05,.0015);let a=e.findIndex(v=>v>th),b=e.length-1;while(b>a&&e[b]<=th)b--;
+  x=x.slice(Math.max(0,a*n-Math.round(sr*.15)),Math.min(x.length,(b+1)*n+Math.round(sr*.25)));
+  let pk=0;for(const v of x)pk=Math.max(pk,Math.abs(v));const g=Math.min(.9/pk,20),N=x.length,o=new DataView(new ArrayBuffer(44+2*N));
+  const st=(p,t)=>{for(let i=0;i<t.length;i++)o.setUint8(p+i,t.charCodeAt(i))};
+  st(0,'RIFF');o.setUint32(4,36+2*N,true);st(8,'WAVEfmt ');o.setUint32(16,16,true);o.setUint16(20,1,true);o.setUint16(22,1,true);o.setUint32(24,sr,true);o.setUint32(28,sr*2,true);o.setUint16(32,2,true);o.setUint16(34,16,true);st(36,'data');o.setUint32(40,2*N,true);
+  for(let i=0;i<N;i++)o.setInt16(44+2*i,Math.max(-1,Math.min(1,x[i]*g))*32767,true);
+  const u=new Uint8Array(o.buffer);let t='';for(let i=0;i<u.length;i+=8192)t+=String.fromCharCode.apply(null,u.subarray(i,i+8192));return btoa(t);
+}
+let SG=0,SI=0,srec=null,cloudVoices=null;
+function studio(note){
+  const g=GROUPS[SG][1],w=g[SI],id=wid(w[0]),has=x=>!!(clips[wid(x[0])]||{}).data,ok=has(w);
+  const left=WORDS.filter(x=>clips[wid(x)]&&!clips[wid(x)].up).length;
+  frame(`<div class="lhead"><button class="back" id="back"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 6l-6 6 6 6"/></svg><span>Accueil</span></button><div class="ltitle">Nos voix</div><div class="nav">${nbClips()} sur ${WORDS.length}</div></div><div class="rule"></div>
+<div class="main"><div class="themes">${GROUPS.map((x,i)=>`<button class="chip ${i===SG?'on':''}" data-g="${i}">${x[0]} ${x[1].filter(has).length}/${x[1].length}</button>`).join('')}</div>
+<div class="st"><div class="now"><span class="ar">${w[0]}</span><div class="tr">${h(w[1])}</div><div class="fr">${h(w[2])}</div><div class="how" id="how">${note||(ok?'Déjà enregistré.':'Touchez « Enregistrer », dites le mot, puis « Arrêter ».')}</div>
+<div class="acts"><button class="btn" id="sr">${ok?'Refaire':'Enregistrer'}</button>${ok?'<button class="btn w" id="sp">Écouter</button><button class="btn w" id="sx">Effacer</button>':''}<button class="btn y" id="sn">Suivant</button></div></div>
+<div class="lst">${g.map((x,i)=>`<button class="it ${has(x)?'has':''} ${i===SI?'sel':''}" data-i="${i}" aria-label="${h(x[1])}${has(x)?', enregistré':''}"><span class="ar">${x[0]}</span></button>`).join('')}</div></div></div>`,
+`<span class="note" style="display:block">${syncSt==='off'?'Gardé sur cet appareil.':left?`Envoi en cours : ${left} restant${left>1?'s':''}`:'✓ Partagé avec les autres appareils'}</span>`);
+  const mv=(a,b)=>{if(srec)return;SG=a;SI=b;stopPlay();studio()};
+  $('#back').onclick=()=>{if(srec){srec.drop=true;srec.stop();srec=null}go({name:'home'})};
+  app.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>mv(+b.dataset.g,0));
+  app.querySelectorAll('.it').forEach(b=>b.onclick=()=>mv(SG,+b.dataset.i));
+  $('#sn').onclick=()=>{ // prochain mot pas encore enregistré, d'abord dans le thème, puis dans les suivants
+    const all=[];GROUPS.forEach((G,a)=>G[1].forEach((x,b)=>all.push([a,b,x])));const k=all.findIndex(z=>z[0]===SG&&z[1]===SI);
+    for(let j=1;j<all.length;j++){const z=all[(k+j)%all.length];if(!has(z[2])){mv(z[0],z[1]);return}}
+    if(nbClips()===WORDS.length)msg('Bravo, tout est enregistré !');const z=all[(k+1)%all.length];mv(z[0],z[1])};
+  if(ok){$('#sp').onclick=()=>say(w[0]);let sure=false;$('#sx').onclick=async e=>{if(!sure){sure=true;e.target.textContent='Vraiment ?';return}
+    await putClip({id,t:Date.now(),data:'',up:false});studio('Effacé.');cloudVoices&&cloudVoices()}}
+  $('#sr').onclick=async()=>{
+    const b=$('#sr');if(srec){srec.stop();return}if(b.disabled)return;
+    if(!navigator.mediaDevices||!window.MediaRecorder){msg('Ce navigateur ne peut pas enregistrer.');return}
+    b.disabled=true;stopPlay();if(TTS)TTS.cancel();
+    actx=actx||new(window.AudioContext||window.webkitAudioContext)();if(actx.state!=='running')actx.resume().catch(()=>{});
+    let m;try{m=await micOn()}catch(e){b.disabled=false;msg('Autorisez le micro pour enregistrer.');return}
+    if(!b.isConnected){micOff();return}
+    const ch=[],r=new MediaRecorder(m);r.ondataavailable=e=>{if(e.data.size)ch.push(e.data)};
+    const lim=setTimeout(()=>{if(r.state==='recording')r.stop()},6000);
+    r.onstop=async()=>{clearTimeout(lim);if(r.drop)return;srec=null;let d=null,er=false;
+      try{d=await toWav(new Blob(ch,{type:r.mimeType}))}catch(e){er=true}
+      if(d){const saved=await putClip({id,t:Date.now(),data:d,up:false});if(view.name!=='studio')return;studio(saved?'Enregistré. Écoutez, puis « Suivant ».':'Enregistré, mais cet appareil ne peut pas le garder.');say(w[0]);cloudVoices&&cloudVoices()}
+      else if(view.name==='studio')studio(er?'L’enregistrement n’a pas marché, réessayez.':'Je n’ai rien entendu, réessayez plus près du micro.')};
+    r.start();srec=r;b.disabled=false;b.textContent='Arrêter';b.classList.add('live');$('#how').textContent='Parlez maintenant…';
+  };
 }
 /* navigation */
 let view={name:'home',tab:'Lettres',theme:'Bonjour',i:0};
 function go(v){Object.assign(view,v);render()}
-function render(){view.name==='letter'?letter():home()}
+function render(){if(view.name!=='letter'&&view.name!=='studio')micOff();if(view.name!=='studio')stopPlay();view.name==='letter'?letter():view.name==='studio'?studio():home()}
 const frame=(inner,ledge)=>{app.innerHTML=`<div class="board">${inner}</div><div class="ledge">${ledge}</div>`};
-const ledgeHome=()=>`<button class="btn" id="cont">Continuer : <span class="ar">${L[cur()][0]}</span></button><div class="chalk"><i style="width:84px;background:#ffd34d;transform:rotate(-4deg)"></i><i style="width:70px;background:#7fd1ff;transform:rotate(3deg)"></i><i style="width:76px;background:#ff8fa3;transform:rotate(-2deg)"></i></div><span class="sp"></span><span class="note" id="sy" style="margin-right:14px"></span><span class="note">${Object.keys(S.done).length} lettre${Object.keys(S.done).length>1?'s':''} sur 28 · ★ ${S.stars}</span>`;
+const ledgeHome=()=>`<button class="btn" id="cont">Continuer : <span class="ar">${L[cur()][0]}</span></button><div class="chalk"><i style="width:84px;background:#ffd34d;transform:rotate(-4deg)"></i><i style="width:70px;background:#7fd1ff;transform:rotate(3deg)"></i><i style="width:76px;background:#ff8fa3;transform:rotate(-2deg)"></i></div><span class="sp"></span><button class="btn w" id="vb">Réglages</button><span class="note" id="sy" style="margin-right:14px"></span><span class="note">${Object.keys(S.done).length} lettre${Object.keys(S.done).length>1?'s':''} sur 28 · ★ ${S.stars}</span>`;
 function home(){
   const t=view.tab;let body='';
   if(t==='Lettres'){
@@ -168,6 +303,7 @@ function home(){
   }else body='<div id="game"></div>';
   frame(`<div class="top"><div class="hello"><h1>Bonjour ${h(S.name)} !</h1><span class="ar">مرحبا</span></div><div class="tabs">${['Lettres','Mots','Jeux'].map(x=>`<button class="tab ${x===t?'on':''}" data-t="${x}">${x}</button>`).join('')}</div></div><div class="rule"></div><div class="main">${body}</div>`,ledgeHome());
   app.querySelectorAll('.tab').forEach(b=>b.onclick=()=>go({tab:b.dataset.t}));
+  $('#vb').onclick=voicePanel;
   $('#cont').onclick=()=>go({name:'letter',i:cur()});
   app.querySelectorAll('.cell').forEach(b=>b.onclick=()=>go({name:'letter',i:+b.dataset.i}));
   app.querySelectorAll('.chip').forEach(b=>b.onclick=()=>go({theme:b.dataset.th}));
@@ -183,7 +319,7 @@ function quiz(first=true){
   if(Q.n>=Q.total){el.innerHTML=`<div class="quiz"><div class="big">Bravo ! ${Q.ok} sur ${Q.total}</div><div class="big">${'★'.repeat(Math.max(1,Math.round(Q.ok/Q.total*3)))}</div><button class="btn y" id="again">Rejouer</button></div>`;$('#again').onclick=()=>quiz(true);return}
   const pool=Object.keys(S.done).length>=4?Object.keys(S.done).map(Number):L.map((_,i)=>i).slice(0,10);
   const a=pool[Math.floor(Math.random()*pool.length)];
-  const opts=new Set([a]);while(opts.size<4)opts.add(pool[Math.floor(Math.random()*pool.length)]<0?0:pool[Math.floor(Math.random()*pool.length)]);
+  const opts=new Set([a]);while(opts.size<4)opts.add(pool[Math.floor(Math.random()*pool.length)]);
   const arr=[...opts].sort(()=>Math.random()-.5);
   el.innerHTML=`<div class="quiz"><div class="q-top"><span>Écoute et trouve la lettre</span><span>${Q.n+1} / ${Q.total}</span></div><div class="ask"><button class="btn y" id="hear">🔊 Écouter</button></div><div class="choices">${arr.map(i=>`<button class="choice" data-i="${i}"><span class="ar">${L[i][0]}</span></button>`).join('')}</div></div>`;
   const play=()=>say(L[a][1]);$('#hear').onclick=play;setTimeout(play,350);
@@ -198,7 +334,7 @@ function quiz(first=true){
 function letter(){
   const i=view.i,l=L[i],ch=l[0],link=!NOLINK.includes(ch),T='\u0640';
   const forms=link?[[ch+T,'début'],[T+ch+T,'milieu'],[T+ch,'fin']]:[[ch,'seul'],[T+ch,'fin']];
-  frame(`<div class="lhead"><button class="back" id="back"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="#f4f1e8" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 6l-6 6 6 6"/></svg><span>Les lettres</span></button>
+  frame(`<div class="lhead"><button class="back" id="back"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 6l-6 6 6 6"/></svg><span>Les lettres</span></button>
 <div class="ltitle">La lettre <span class="ar">${ch}</span> <small style="font-size:.75em;opacity:.85">« ${h(l[2])} »</small></div>
 <div class="nav"><button id="prev" ${i?'':'disabled'} aria-label="Précédente">‹</button>${i+1} sur 28<button id="next" ${i<27?'':'disabled'} aria-label="Suivante">›</button></div></div><div class="rule"></div>
 <div class="work"><div class="pad" id="pad"><canvas id="cv"></canvas><span class="hint">Écris avec ton doigt sur le modèle</span></div>
@@ -230,7 +366,7 @@ function pad(ch){
     if(showGuide){ctx.font=`700 ${fs}px 'Noto Naskh Arabic','Geeza Pro',Arial,serif`;ctx.textAlign='left';ctx.direction='ltr';ctx.textBaseline='alphabetic';
       ctx.lineWidth=3;ctx.setLineDash([2,10]);ctx.lineCap='round';ctx.strokeStyle='rgba(244,241,232,.9)';ctx.fillStyle='rgba(244,241,232,.14)';
       const cx=W/2+(m.actualBoundingBoxLeft-m.actualBoundingBoxRight)*k/2;ctx.fillText(ch,cx,base);ctx.strokeText(ch,cx,base);ctx.setLineDash([])}
-    ctx.lineCap=ctx.lineJoin='round';ctx.strokeStyle='#ffd34d';ctx.lineWidth=Math.max(9,Math.min(W,H)/32);
+    ctx.lineCap=ctx.lineJoin='round';ctx.strokeStyle=getComputedStyle(document.documentElement).getPropertyValue('--yellow').trim()||'#ffd34d';ctx.lineWidth=Math.max(9,Math.min(W,H)/32);
     for(const s of strokes){ctx.beginPath();s.forEach((p,k)=>k?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]));if(s.length===1)ctx.lineTo(s[0][0]+.1,s[0][1]);ctx.stroke()}
   };
   const size=()=>{const r=box.getBoundingClientRect(),d=window.devicePixelRatio||1;W=r.width;H=r.height;cv.width=W*d;cv.height=H*d;ctx.setTransform(d,0,0,d,0,0);paint()};
@@ -245,21 +381,21 @@ function pad(ch){
   g.onclick=()=>{showGuide=!showGuide;g.textContent=showGuide?'Cacher le modèle':'Montrer le modèle';paint()};
 }
 /* enregistrement : écoute, répète, compare */
-let mic=null,url=null;
+let url=null;
 function recorder(name){
   const b=$('#rec'),mine=$('#mine');let mr=null,chunks=[];
   $('#pl').onclick=()=>say(name);
-  $('#pm').onclick=()=>{if(url)new Audio(url).play()};
+  $('#pm').onclick=()=>{if(url)playUrl(url)};
   const stop=()=>{if(mr&&mr.state==='recording')mr.stop()};
   b.onclick=async()=>{
     if(mr&&mr.state==='recording'){stop();return}
     if(!navigator.mediaDevices||!window.MediaRecorder){msg('Ce navigateur ne peut pas enregistrer.');return}
     try{
-      mic=mic||await navigator.mediaDevices.getUserMedia({audio:true});
+      const mic=await micOn();
       chunks=[];mr=new MediaRecorder(mic);
       mr.ondataavailable=e=>chunks.push(e.data);
-      mr.onstop=()=>{b.classList.remove('rec');$('#rt').textContent='Répète';$('#rs').textContent='Encore une fois ?';
-        if(url)URL.revokeObjectURL(url);url=URL.createObjectURL(new Blob(chunks,{type:mr.mimeType}));mine.classList.add('on');new Audio(url).play()};
+      mr.onstop=()=>{b.classList.remove('rec');b.querySelector('#rt').textContent='Répète';b.querySelector('#rs').textContent='Encore une fois ?';
+        if(url)URL.revokeObjectURL(url);url=URL.createObjectURL(new Blob(chunks,{type:mr.mimeType}));if(!mine.isConnected)return;mine.classList.add('on');playUrl(url)};
       mr.start();b.classList.add('rec');$('#rt').textContent='Je t’écoute…';$('#rs').textContent='Appuie pour arrêter';
       setTimeout(stop,5000);
     }catch(e){msg('Autorise le micro pour pouvoir t’enregistrer.')}
@@ -275,11 +411,11 @@ function recorder(name){
   try{localStorage.setItem(KEY+'-code',code)}catch(e){}
   if(location.hash!=='#k='+code)history.replaceState(null,'','#k='+code);
   const link=location.origin+location.pathname+'#k='+code;
-  const URL_='https://firestore.googleapis.com/v1/projects/'+encodeURIComponent(C.projectId)+'/databases/(default)/documents/familles/'+code+'-arabe?key='+encodeURIComponent(C.apiKey);
+  const URL_='https://firestore.googleapis.com/v1/projects/'+encodeURIComponent(C.projectId)+'/databases/(default)/documents/familles/'+code+'-arabe',K_='?key='+encodeURIComponent(C.apiKey);
   const toFs=v=>Array.isArray(v)?{arrayValue:{values:v.map(toFs)}}:(v&&typeof v==='object')?{mapValue:{fields:Object.fromEntries(Object.entries(v).map(([k,x])=>[k,toFs(x)]))}}:typeof v==='number'?{integerValue:String(v)}:{stringValue:String(v)};
   const fromFs=f=>{if(!f)return null;if('stringValue'in f)return f.stringValue;if('integerValue'in f)return Number(f.integerValue);if('arrayValue'in f)return(f.arrayValue.values||[]).map(fromFs);if('mapValue'in f){const o={};for(const[k,x]of Object.entries(f.mapValue.fields||{}))o[k]=fromFs(x);return o}return null};
-  const call=async(opt={})=>{const c=new AbortController(),t=setTimeout(()=>c.abort(),10000);
-    try{return await fetch(URL_,{cache:'no-store',signal:c.signal,...opt})}
+  const call=async(opt={},doc='',q='')=>{const c=new AbortController(),t=setTimeout(()=>c.abort(),10000);
+    try{return await fetch(URL_+doc+K_+q,{cache:'no-store',signal:c.signal,...opt})}
     catch(e){throw new Error(e.name==='AbortError'?'délai dépassé':'réseau')}finally{clearTimeout(t)}};
   const set=(st,m='')=>{syncSt=st;syncMsg=m;paintSync()};
   const mine=()=>({v:1,done:Object.keys(S.done).map(Number).sort((a,b)=>a-b),stars:S.stars||0});
@@ -306,6 +442,32 @@ function recorder(name){
       dirty=false;set('ok');
     }catch(e){set('err',e.message)}finally{busy=false}
   };
+  // voix : un document par enregistrement, et un sommaire {id: date} mis à jour champ par champ
+  const J={'Content-Type':'application/json'};let vbusy=false,vagain=false;
+  const voicesSync=async()=>{
+    if(vbusy){vagain=true;return}if(document.hidden)return;vbusy=true;let got=0;
+    try{
+      await clipsReady;
+      for(const c of Object.values(clips).filter(c=>!c.up)){
+        const w=await call({method:'PATCH',headers:J,body:JSON.stringify({fields:toFs({t:c.t,data:c.data}).mapValue.fields})},'-voix-'+c.id);if(!w.ok)throw 0;
+        const x=await call({method:'PATCH',headers:J,body:JSON.stringify({fields:{s:toFs({[c.id]:c.t})}})},'-voix','&updateMask.fieldPaths=s.'+c.id);if(!x.ok)throw 0;
+        if(clips[c.id]===c){c.up=true;const u=c.url;delete c.url;await putClip(c);if(u)c.url=u}
+        got++;
+      }
+      const r=await call({},'-voix');
+      if(r.ok){const j=await r.json(),s=fromFs(j.fields&&j.fields.s)||{};
+        for(const[id,t]of Object.entries(s)){
+          if(!/^w[0-9a-z]+$/.test(id)||(clips[id]&&clips[id].t>=t))continue;
+          const q=await call({},'-voix-'+id);if(!q.ok)continue;
+          const d=fromFs({mapValue:{fields:(await q.json()).fields||{}}})||{};
+          if(typeof d.data==='string'&&(!clips[id]||clips[id].t<d.t)){await putClip({id,t:Number(d.t)||t,data:d.data,up:true});got++}
+        }}
+    }catch(e){}finally{vbusy=false}
+    if(got&&view.name==='studio'&&!srec)studio();
+    if(vagain){vagain=false;setTimeout(voicesSync,0)}
+  };
+  cloudVoices=voicesSync;voicesSync();setInterval(voicesSync,60000);
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)voicesSync()});window.addEventListener('online',voicesSync);
   remote={flush:tick};
   window.__lienSynchro=link;
   set('wait');await tick();
