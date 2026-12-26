@@ -53,7 +53,7 @@ h1{margin:0;font-weight:400;font-size:clamp(26px,4.6vw,48px);line-height:1.2}
 .trio .ar{font-size:clamp(20px,2.7vw,32px);line-height:1.6}
 .cell.done{border:3px solid var(--yellow);opacity:1;color:var(--yellow)}
 .cell.cur{border:5px solid var(--red);opacity:1;color:#ff9a9a;box-shadow:0 0 0 5px rgba(255,107,107,.25)}
-.cell>svg{position:absolute;top:-10px;right:-8px;width:24px;height:24px}
+.cell>svg{position:absolute;top:-12px;right:-9px;width:27px;height:27px}
 .ledge{flex:none;min-height:84px;background:linear-gradient(#7a4d22,#6a4219);box-shadow:0 -6px 0 #a87a45;margin:0 calc(-1*max(14px,env(safe-area-inset-right))) 0 calc(-1*max(14px,env(safe-area-inset-left)));padding:12px max(28px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(28px,env(safe-area-inset-left));display:flex;align-items:center;gap:16px;flex-wrap:wrap}
 .btn{display:inline-flex;align-items:center;gap:12px;min-height:52px;padding:0 26px;border-radius:10px 40px 12px 38px/28px 12px 40px 14px;background:var(--red);color:#3a0d0d;font-size:clamp(20px,2.6vw,27px);box-shadow:0 4px 0 rgba(0,0,0,.25);transform:rotate(-1deg)}
 .btn:active{transform:translateY(3px) rotate(-1deg);box-shadow:0 1px 0 rgba(0,0,0,.25)}
@@ -193,7 +193,7 @@ function paintSync(){const e=document.querySelector('#sy');if(!e)return;e.textCo
 const $=s=>document.querySelector(s),app=$('#app');
 const h=(s)=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const cur=()=>Math.max(0,L.findIndex((_,i)=>!isDone(view.st,i)));
-const heart='<svg viewBox="0 0 24 24"><path d="M12 21s-7.5-4.6-9.6-9.2C.9 8.4 3 4.5 6.7 4.5c2.2 0 3.6 1.2 5.3 3.2 1.7-2 3.1-3.2 5.3-3.2 3.7 0 5.800 3.900 4.300 7.300C19.500 16.400 12 21 12 21z" fill="#ffd34d" stroke="#234038" stroke-width="2"/></svg>';
+const okMark='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10.5" fill="#2fa45b" stroke="#fff" stroke-width="2"/><path d="M7.2 12.4l3.2 3.2 6.4-6.8" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 function msg(t){document.querySelectorAll('.msg').forEach(x=>x.remove());const d=document.createElement('div');d.className='msg';d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),4200)}
 /* voix : Safari ne montre pas aux sites les voix téléchargées. S'il ne liste aucune voix arabe,
    on lui demande seulement la langue (ar-001, puis ar-SA) et on vérifie que la lecture a eu lieu. */
@@ -278,7 +278,7 @@ function home(){
   if(view.st===2&&!open2())view.st=1;const t=view.tab;let body='';
   if(t==='Lettres'){
     const e=view.st,c=cur(),n=count(1),o=open2();
-    body=`<div class="stages"><button class="stage ${e===1?'on':''}" data-s="1">Lettres seules <small>${n}/28</small></button><button class="stage ${e===2?'on':''} ${o?'':'lock'}" data-s="2" aria-disabled="${!o}">${o?'':lock}Lettres attachées <small>${o?count(2)+'/28':'encore '+(SEUIL-n)+' lettre'+(SEUIL-n>1?'s':'')}</small></button></div><div class="grid">`+L.map((l,i)=>`<button class="cell ${isDone(e,i)?'done':i===c?'cur':''}" data-i="${i}" aria-label="${h(l[2])}${isDone(e,i)?', réussie':''}">${e===1?lat(i)+duo(i):`<span class="trio">${formsOf(l[0]).map(f=>`<span class="ar">${f[0]}</span>`).join('')}</span>`}${isDone(e,i)?heart:''}</button>`).join('')+'</div>';
+    body=`<div class="stages"><button class="stage ${e===1?'on':''}" data-s="1">Lettres seules <small>${n}/28</small></button><button class="stage ${e===2?'on':''} ${o?'':'lock'}" data-s="2" aria-disabled="${!o}">${o?'':lock}Lettres attachées <small>${o?count(2)+'/28':'encore '+(SEUIL-n)+' lettre'+(SEUIL-n>1?'s':'')}</small></button></div><div class="grid">`+L.map((l,i)=>`<button class="cell ${isDone(e,i)?'done':i===c?'cur':''}" data-i="${i}" aria-label="${h(l[2])}${isDone(e,i)?', réussie':''}">${e===1?lat(i)+duo(i):`<span class="trio">${formsOf(l[0]).map(f=>`<span class="ar">${f[0]}</span>`).join('')}</span>`}${isDone(e,i)?okMark:''}</button>`).join('')+'</div>';
   }else if(t==='Mots'){
     body='<div class="themes">'+Object.keys(THEMES).map(k=>`<button class="chip ${k===view.theme?'on':''}" data-th="${k}">${k}</button>`).join('')+'</div><div class="words">'+THEMES[view.theme].map((w,i)=>`<button class="word" data-w="${i}"><span class="ar">${w[0]}</span><div class="tr">${h(w[1])}</div><div class="fr">${h(w[2])}</div></button>`).join('')+'</div>';
   }else body='<div id="game"></div>';
